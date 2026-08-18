@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flower of Emotions - She Loves Me, She Loves Me Not</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #150810 0%, #030103 100%);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    /* Ambient Rose Glow */
+    .ambient-glow {
+      position: absolute;
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(230, 20, 60, 0.22) 0%, rgba(0, 0, 0, 0) 70%);
+      pointer-events: none;
+      z-index: 1;
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    /* Initial "Loading Love" Card */
+    .start-card {
+      position: relative;
+      z-index: 30;
+      background: rgba(22, 14, 20, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 60, 100, 0.3);
+      border-radius: 20px;
+      padding: 35px 30px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 30, 80, 0.25);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .start-card.hidden {
+      opacity: 0;
+      transform: scale(0.8);
+      pointer-events: none;
+    }
+
+    .card-icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      animation: bounceHeart 2s infinite ease-in-out;
+    }
+
+    .start-card h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .start-card p {
+      font-size: 0.75rem;
+      color: #ff99aa;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .btn-bloom {
+      background: linear-gradient(135deg, #e60039, #ff3366);
+      border: none;
+      color: #fff;
+      padding: 12px 26px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(230, 0, 57, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-bloom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(230, 0, 57, 0.6);
+    }
+
+    /* Main Rose Stage */
+    .stage {
+      position: absolute;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+      z-index: 10;
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .svg-container {
+      width: 320px;
+      height: 480px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.8));
+    }
+
+    /* SVG Stem & Growth */
+    .stem-path {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      transition: stroke-dashoffset 2s ease-in-out;
+    }
+
+    .stem-path.grown {
+      stroke-dashoffset: 0;
+    }
+
+    /* Pluckable Petals & Leaves */
+    .pluckable {
+      cursor: pointer;
+      transform-origin: center center;
+      transition: transform 0.3s ease, filter 0.3s ease, opacity 0.8s ease;
+    }
+
+    .pluckable:hover {
+      filter: brightness(1.25) drop-shadow(0 0 8px rgba(255, 80, 120, 0.8));
+      transform: scale(1.05);
+    }
+
+    /* Plucked falling animation */
+    .plucked {
+      pointer-events: none !important;
+      animation: pluckFall 2s forwards ease-in !important;
+    }
+
+    @keyframes pluckFall {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      50% {
+        transform: translate(calc(var(--rand-x) * 0.5), 180px) rotate(calc(var(--rand-r) * 0.5)) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--rand-x), 450px) rotate(var(--rand-r)) scale(0.6);
+      }
+    }
+
+    /* Flower Petals Initial Bloom */
+    .rose-bloom-group {
+      transform-origin: 160px 175px;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 1.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1.5s ease;
+    }
+
+    .rose-bloom-group.bloomed {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Leaves Growth */
+    .leaf-group {
+      opacity: 0;
+      transform-origin: var(--origin);
+      transform: scale(0);
+      transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+    }
+
+    .leaf-group.grown {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Hint and Bottom Controls */
+    .pluck-hint {
+      position: absolute;
+      top: 14%;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: #ff99aa;
+      text-transform: uppercase;
+      background: rgba(255, 50, 100, 0.1);
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 80, 120, 0.3);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 1s ease;
+    }
+
+    .pluck-hint.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bottom-controls {
+      margin-top: 10px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bottom-controls.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bottom-controls .sub {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ff8fa3;
+    }
+
+    .bottom-controls .title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.2rem;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(255, 60, 100, 0.8);
+    }
+
+    .btn-read-note {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      padding: 8px 22px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 4px;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s;
+    }
+
+    .btn-read-note:hover {
+      background: rgba(255, 77, 109, 0.25);
+      border-color: #ff4d6d;
+      transform: translateY(-2px);
+    }
+
+    /* Romantic Note Modal */
+    .letter-modal {
+      position: fixed;
+      z-index: 50;
+      width: 90%;
+      max-width: 440px;
+      background: rgba(18, 12, 16, 0.9);
+      border: 1px solid rgba(255, 60, 100, 0.35);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 50px rgba(255, 20, 80, 0.35);
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .letter-modal.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .btn-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #ccc;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .btn-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    .letter-modal h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.4rem;
+      color: #ff4d6d;
+      margin-bottom: 12px;
+    }
+
+    .typing-box {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #e6e6e6;
+      min-height: 140px;
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+
+    .blinking-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 15px;
+      background: #ff4d6d;
+      margin-left: 3px;
+      animation: blink 0.8s infinite;
+      vertical-align: middle;
+    }
+
+    .signature {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.8rem;
+      text-align: right;
+      color: #ff758f;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .signature.visible {
+      opacity: 1;
+    }
+
+    /* Floating Pluck Love Note Toast */
+    .pluck-toast {
+      position: absolute;
+      pointer-events: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: floatToast 1.8s forwards ease-out;
+      z-index: 40;
+    }
+
+    .pluck-toast.love {
+      color: #ff758f;
+      text-shadow: 0 0 12px rgba(255, 77, 109, 0.9);
+    }
+
+    .pluck-toast.not-love {
+      color: #b0bec5;
+      text-shadow: 0 0 12px rgba(176, 190, 197, 0.6);
+    }
+
+    @keyframes floatToast {
+      0% { opacity: 0; transform: translateY(0) scale(0.8); }
+      20% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+      80% { opacity: 1; transform: translateY(-50px) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(0.9); }
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.9); opacity: 0.15; }
+      100% { transform: scale(1.15); opacity: 0.3; }
+    }
+
+    @keyframes bounceHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255,50,80,0.8)); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- Initial Start Card -->
+  <div class="start-card" id="startCard">
+    <div class="card-icon">🌹</div>
+    <h2>Loading Love</h2>
+    <p>Ready to Bloom for Love ♥</p>
+    <button class="btn-bloom" id="bloomBtn">TAP TO BLOOM FOR LOVE ♥</button>
+  </div>
+
+  <!-- Main Animated Flower & Stem -->
+  <div class="stage" id="roseStage">
+    <div class="pluck-hint" id="pluckHint">✨ Pluck petals: She loves me... She loves me not ✨</div>
+
+    <div class="svg-container">
+      <svg viewBox="0 0 320 480" width="320" height="480">
+        <defs>
+          <!-- Gradient for Stems -->
+          <linearGradient id="stemGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#143615" />
+            <stop offset="50%" stop-color="#2d6a4f" />
+            <stop offset="100%" stop-color="#52b788" />
+          </linearGradient>
+
+          <!-- Gradient for Leaves -->
+          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#74c69d" />
+            <stop offset="40%" stop-color="#40916c" />
+            <stop offset="100%" stop-color="#1b4332" />
+          </linearGradient>
+
+          <!-- Gradients for Layered Rose Petals -->
+          <radialGradient id="petalDark" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e60039" />
+            <stop offset="60%" stop-color="#990024" />
+            <stop offset="100%" stop-color="#4a0011" />
+          </radialGradient>
+
+          <radialGradient id="petalMid" cx="40%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#ff3366" />
+            <stop offset="50%" stop-color="#c90035" />
+            <stop offset="100%" stop-color="#66001a" />
+          </radialGradient>
+
+          <radialGradient id="petalLight" cx="35%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#ff6b8b" />
+            <stop offset="50%" stop-color="#d9043d" />
+            <stop offset="100%" stop-color="#800020" />
+          </radialGradient>
+
+          <radialGradient id="petalCenter" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff758f" />
+            <stop offset="70%" stop-color="#a00028" />
+            <stop offset="100%" stop-color="#3d000e" />
+          </radialGradient>
+        </defs>
+
+        <!-- Curved Stem -->
+        <path id="stemPath" class="stem-path" d="M160,180 Q165,300 150,450" fill="none" stroke="url(#stemGrad)" stroke-width="6" stroke-linecap="round" />
+
+        <!-- Left Leaf 1 -->
+        <g id="leaf1" class="leaf-group pluckable" style="--origin: 158px 310px;">
+          <path d="M158,310 C120,295 90,320 80,345 C115,355 145,335 158,310 Z" fill="url(#leafGrad)" />
+          <path d="M158,310 Q120,330 80,345" stroke="#95d5b2" stroke-width="1.2" fill="none" />
+        </g>
+
+        <!-- Right Leaf 2 -->
+        <g id="leaf2" class="leaf-group pluckable" style="--origin: 162px 250px;">
+          <path d="M162,250 C200,230 235,250 245,275 C210,290 180,270 162,250 Z" fill="url(#leafGrad)" />
+          <path d="M162,250 Q205,260 245,275" stroke="#95d5b2" stroke-width="1.2" fill="none" />
+        </g>
+
+        <!-- Sepals under the flower -->
+        <g class="rose-bloom-group" id="sepals">
+          <path d="M145,185 Q135,210 120,220 Q145,198 152,185" fill="#2d6a4f" />
+          <path d="M175,185 Q185,210 200,220 Q175,198 168,185" fill="#2d6a4f" />
+          <path d="M160,187 Q160,220 160,230 Q160,205 160,187" fill="#40916c" />
+        </g>
+
+        <!-- Full Anatomical Layered Petals (Pluckable) -->
+        <g id="roseHead" class="rose-bloom-group">
+          <!-- Outer Layer Petals -->
+          <path class="pluckable" d="M160,170 C90,170 80,120 120,80 C150,110 160,140 160,170 Z" fill="url(#petalDark)" />
+          <path class="pluckable" d="M160,170 C230,170 240,120 200,80 C170,110 160,140 160,170 Z" fill="url(#petalDark)" />
+          <path class="pluckable" d="M160,190 C100,195 90,140 135,100 C155,140 160,165 160,190 Z" fill="url(#petalDark)" />
+          <path class="pluckable" d="M160,190 C220,195 230,140 185,100 C165,140 160,165 160,190 Z" fill="url(#petalDark)" />
+
+          <!-- Middle Layer Petals -->
+          <path class="pluckable" d="M160,175 C110,180 105,125 135,95 C160,125 160,150 160,175 Z" fill="url(#petalMid)" />
+          <path class="pluckable" d="M160,175 C210,180 215,125 185,95 C160,125 160,150 160,175 Z" fill="url(#petalMid)" />
+          <path class="pluckable" d="M160,165 C120,150 115,100 145,75 C165,105 160,135 160,165 Z" fill="url(#petalLight)" />
+          <path class="pluckable" d="M160,165 C200,150 205,100 175,75 C155,105 160,135 160,165 Z" fill="url(#petalLight)" />
+
+          <!-- Inner Rose Cup & Heart -->
+          <path class="pluckable" d="M160,155 C130,155 125,115 150,90 C165,115 160,135 160,155 Z" fill="url(#petalLight)" />
+          <path class="pluckable" d="M160,155 C190,155 195,115 170,90 C155,115 160,135 160,155 Z" fill="url(#petalLight)" />
+          
+          <!-- Rose Core Spiral -->
+          <path class="pluckable" d="M160,145 C145,145 140,110 160,100 C180,110 175,145 160,145 Z" fill="url(#petalCenter)" />
+          <path class="pluckable" d="M160,135 C150,135 148,112 160,106 C172,112 170,135 160,135 Z" fill="#ff758f" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Action Controls -->
+    <div class="bottom-controls" id="bottomControls">
+      <div class="sub">Every petal blooms with love</div>
+      <div class="title">for love ♥</div>
+      <button class="btn-read-note" id="openNoteBtn">✉ READ MY NOTE</button>
+    </div>
+  </div>
+
+  <!-- Romantic Love Letter Modal -->
+  <div class="letter-modal" id="noteModal">
+    <button class="btn-close" id="closeNoteBtn">✕</button>
+    <h2>Dear Love,</h2>
+    <div class="typing-box" id="noteBody"></div>
+    <div class="signature" id="noteSig">Yours forever, ♥</div>
+  </div>
+
+  <script>
+    const startCard = document.getElementById('startCard');
+    const bloomBtn = document.getElementById('bloomBtn');
+    const roseStage = document.getElementById('roseStage');
+    const stemPath = document.getElementById('stemPath');
+    const leaf1 = document.getElementById('leaf1');
+    const leaf2 = document.getElementById('leaf2');
+    const sepals = document.getElementById('sepals');
+    const roseHead = document.getElementById('roseHead');
+    const pluckHint = document.getElementById('pluckHint');
+    const bottomControls = document.getElementById('bottomControls');
+    const openNoteBtn = document.getElementById('openNoteBtn');
+    const noteModal = document.getElementById('noteModal');
+    const closeNoteBtn = document.getElementById('closeNoteBtn');
+    const noteBody = document.getElementById('noteBody');
+    const noteSig = document.getElementById('noteSig');
+
+    const loveLetter = 
+`Every single line of this code was written with you in my heart. Just like this digital rose, my love for you blooms uniquely, growing stronger and more beautiful with every passing moment.
+
+You are the brightness in my thoughts, the rhythm in my heart, and the warmth in my life. This rose is a small reflection of my feelings—timeless, true, and forever yours.`;
+
+    // 1. Stage Grow and Bloom Sequence
+    bloomBtn.addEventListener('click', () => {
+      startCard.classList.add('hidden');
+      roseStage.classList.add('active');
+
+      // Grow Stem
+      setTimeout(() => {
+        stemPath.classList.add('grown');
+      }, 300);
+
+      // Sprout Leaves
+      setTimeout(() => {
+        leaf1.classList.add('grown');
+        leaf2.classList.add('grown');
+      }, 1200);
+
+      // Bloom Rose Petals
+      setTimeout(() => {
+        sepals.classList.add('bloomed');
+        roseHead.classList.add('bloomed');
+      }, 1900);
+
+      // Reveal Hint & Note Button
+      setTimeout(() => {
+        pluckHint.classList.add('visible');
+        bottomControls.classList.add('visible');
+      }, 3200);
+    });
+
+    // 2. Strict Alternating "She loves me" / "She loves me not" Logic
+    let pluckCount = 0;
+    const pluckables = document.querySelectorAll('.pluckable');
+    const totalPluckable = pluckables.length;
+
+    pluckables.forEach(elem => {
+      elem.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Random falling trajectory
+        const randomX = (Math.random() - 0.5) * 350 + 'px';
+        const randomRotate = (Math.random() - 0.5) * 180 + 'deg';
+        
+        elem.style.setProperty('--rand-x', randomX);
+        elem.style.setProperty('--rand-r', randomRotate);
+        elem.classList.add('plucked');
+
+        // Determine "She loves me" vs "She loves me not"
+        // Alternates: 1st click = Loves me, 2nd = Not, ...
+        // Final click always guarantees "She loves me!"
+        let isLove = (pluckCount % 2 === 0);
+        if (pluckCount === totalPluckable - 1) {
+          isLove = true; // Always finish on love!
+        }
+        pluckCount++;
+
+        showPluckToast(e.clientX, e.clientY, isLove);
+      });
+    });
+
+    function showPluckToast(x, y, isLove) {
+      const toast = document.createElement('div');
+      toast.className = `pluck-toast ${isLove ? 'love' : 'not-love'}`;
+      toast.innerText = isLove ? "She loves me... ♥" : "She loves me not... 💔";
+      
+      // Position toast at touch/click coordinates
+      toast.style.left = `${x - 60}px`;
+      toast.style.top = `${y - 20}px`;
+      
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1800);
+    }
+
+    // 3. Typewriter Note Modal Controller
+    openNoteBtn.addEventListener('click', () => {
+      noteModal.classList.add('active');
+      noteBody.innerHTML = '<span class="blinking-cursor"></span>';
+      noteSig.classList.remove('visible');
+      typeWriter(loveLetter, 0);
+    });
+
+    closeNoteBtn.addEventListener('click', () => {
+      noteModal.classList.remove('active');
+    });
+
+    function typeWriter(text, index) {
+      if (index < text.length) {
+        const char = text.charAt(index);
+        const cursor = noteBody.querySelector('.blinking-cursor');
+        const node = document.createTextNode(char);
+        noteBody.insertBefore(node, cursor);
+
+        setTimeout(() => {
+          typeWriter(text, index + 1);
+        }, 30);
+      } else {
+        noteSig.classList.add('visible');
+      }
+    }
+  </script>
+</body>
+</html>
